@@ -1,0 +1,55 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 252px;
+  min-height: 100vh;
+  padding: 20px;
+  background: var(--VinoNegro);
+  color: var(--blanco);
+}
+
+.brand {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  background: var(--doradoGradient);
+  color: var(--VinoNegro);
+  font-weight: 800;
+}
+
+.nav {
+  display: grid;
+  gap: 8px;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  border-radius: 8px;
+  padding: 0 12px;
+  color: rgba(245, 243, 245, 0.82);
+  font-weight: 700;
+}
+
+.nav a:hover,
+.nav a.active {
+  background: rgba(222, 201, 163, 0.14);
+  color: var(--blanco);
+}
+
+@media (max-width: 920px) {
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+    padding: 14px 18px;
+  }
+
+  .nav {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}

@@ -1,0 +1,55 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 76px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.navbar p {
+  margin: 0 0 4px;
+  color: var(--doradoOsc);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.navbar h1 {
+  margin: 0;
+  color: var(--VinoNegro);
+  font-size: 20px;
+}
+
+.userBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--VinoNegro);
+}
+
+.userBox div {
+  display: grid;
+  gap: 2px;
+}
+
+.userBox span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .navbar {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 18px;
+  }
+
+  .userBox {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

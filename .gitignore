@@ -1,0 +1,74 @@
+# Monorepo: versionar solo backend/ y frontend/
+/*
+!/.gitignore
+!/README.md
+!/backend/
+!/frontend/
+
+# Entornos y secretos
+.env
+.env.*
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
+
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+backend/.venv/
+backend/venv/
+backend/env/
+backend/db.sqlite3
+backend/*.sqlite3
+backend/staticfiles/
+backend/media/
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/htmlcov/
+backend/.coverage
+backend/Dockerfile
+backend/.dockerignore
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/dist/
+frontend/.turbo/
+frontend/.vercel/
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/Dockerfile
+frontend/.dockerignore
+
+# Logs
+*.log
+logs/
+backend/*.log
+frontend/*.log
+
+# Docker/local runtime generado
+backend/Dockerfile
+backend/.dockerignore
+backend/entrypoint.sh
+frontend/Dockerfile
+frontend/.dockerignore
+docker-compose.override.yml
+*.pid
+*.seed
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
