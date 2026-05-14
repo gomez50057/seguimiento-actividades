@@ -19,6 +19,9 @@ class UserProfile(models.Model):
     role = models.CharField(
         max_length=20, choices=UserRole.choices, default=UserRole.EMPLEADO
     )
+    employee_number = models.CharField(
+        "numero de empleado", max_length=50, unique=True, null=True, blank=True
+    )
     area = models.CharField(max_length=120, blank=True)
     position = models.CharField(max_length=120, blank=True)
     is_active_profile = models.BooleanField(default=True)

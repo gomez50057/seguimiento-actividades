@@ -1,9 +1,10 @@
-from rest_framework import viewsets
+from rest_framework import status, viewsets
 from rest_framework.permissions import IsAuthenticated, SAFE_METHODS
+from rest_framework.response import Response
 
 from apps.projects.models import Project
 from apps.projects.serializers import ProjectSerializer
-from apps.users.permissions import is_admin
+from apps.users.permissions import is_admin, is_encargado
 
 
 class ProjectPermission(IsAuthenticated):
@@ -12,7 +13,9 @@ class ProjectPermission(IsAuthenticated):
             return False
         if request.method in SAFE_METHODS:
             return True
-        return is_admin(request.user)
+        if request.method == "DELETE":
+            return False
+        return is_admin(request.user) or is_encargado(request.user)
 
 
 class ProjectViewSet(viewsets.ModelViewSet):
@@ -28,3 +31,9 @@ class ProjectViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
+
+    def destroy(self, request, *args, **kwargs):
+        return Response(
+            {"detail": "Los proyectos no se eliminan; cambia su estado para cancelarlos."},
+            status=status.HTTP_405_METHOD_NOT_ALLOWED,
+        )

@@ -25,6 +25,12 @@
   font-size: 18px;
 }
 
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .project {
   display: flex;
   align-items: flex-start;
@@ -35,6 +41,10 @@
   border-radius: 8px;
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+
+.project > div:first-child {
+  min-width: 0;
 }
 
 .project h2 {
@@ -49,7 +59,14 @@
   line-height: 1.5;
 }
 
-.project span {
+.projectMeta {
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.projectMeta span {
   padding: 6px 10px;
   border-radius: 999px;
   background: #f5efe6;
@@ -59,8 +76,28 @@
   text-transform: uppercase;
 }
 
+.projectActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 @media (max-width: 920px) {
   .layout {
     grid-template-columns: 1fr;
+  }
+
+  .project {
+    flex-direction: column;
+  }
+
+  .projectMeta {
+    justify-items: start;
+    width: 100%;
+  }
+
+  .projectActions {
+    justify-content: flex-start;
   }
 }

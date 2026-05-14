@@ -2,26 +2,29 @@ const ACCESS_KEY = "activity_access_token";
 const REFRESH_KEY = "activity_refresh_token";
 const USER_KEY = "activity_user";
 
+function storage() {
+  if (typeof window === "undefined") return null;
+  return window.sessionStorage;
+}
+
 export function saveSession({ access, refresh, user }) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(ACCESS_KEY, access);
-  localStorage.setItem(REFRESH_KEY, refresh);
-  if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+  const store = storage();
+  if (!store) return;
+  store.setItem(ACCESS_KEY, access);
+  store.setItem(REFRESH_KEY, refresh);
+  if (user) store.setItem(USER_KEY, JSON.stringify(user));
 }
 
 export function getAccessToken() {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(ACCESS_KEY);
+  return storage()?.getItem(ACCESS_KEY) || null;
 }
 
 export function getRefreshToken() {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(REFRESH_KEY);
+  return storage()?.getItem(REFRESH_KEY) || null;
 }
 
 export function getCurrentUser() {
-  if (typeof window === "undefined") return null;
-  const raw = localStorage.getItem(USER_KEY);
+  const raw = storage()?.getItem(USER_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw);
@@ -31,15 +34,15 @@ export function getCurrentUser() {
 }
 
 export function setCurrentUser(user) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  storage()?.setItem(USER_KEY, JSON.stringify(user));
 }
 
 export function logout() {
-  if (typeof window === "undefined") return;
-  localStorage.removeItem(ACCESS_KEY);
-  localStorage.removeItem(REFRESH_KEY);
-  localStorage.removeItem(USER_KEY);
+  const store = storage();
+  if (!store) return;
+  store.removeItem(ACCESS_KEY);
+  store.removeItem(REFRESH_KEY);
+  store.removeItem(USER_KEY);
 }
 
 export function isAuthenticated() {

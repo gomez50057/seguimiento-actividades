@@ -1,7 +1,7 @@
 import api from "../lib/api";
 
-export async function getDashboardSummary() {
-  const { data } = await api.get("/dashboard/summary/");
+export async function getDashboardSummary(params = {}) {
+  const { data } = await api.get("/dashboard/summary/", { params });
   return data;
 }
 

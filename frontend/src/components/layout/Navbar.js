@@ -3,13 +3,21 @@
 import { LogOut, UserCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { logout } from "../../lib/auth";
+import { confirmAction } from "../../lib/confirmations";
 import Button from "../ui/Button";
 import styles from "./Navbar.module.css";
 
 export default function Navbar({ user }) {
   const router = useRouter();
 
-  function handleLogout() {
+  async function handleLogout() {
+    const accepted = await confirmAction({
+      title: "Cerrar sesion",
+      message: "Se cerrara tu sesion actual y volveras a la pantalla de acceso.",
+      confirmLabel: "Salir",
+      tone: "warning"
+    });
+    if (!accepted) return;
     logout();
     router.push("/login");
   }

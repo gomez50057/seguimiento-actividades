@@ -2,6 +2,7 @@
 
 import { Pencil, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { confirmAction } from "../../lib/confirmations";
 import { canAddBossObservation } from "../../lib/permissions";
 import Button from "../ui/Button";
 import Textarea from "../ui/Textarea";
@@ -12,7 +13,8 @@ export default function BossObservations({
   currentUser,
   onAdd,
   onUpdate,
-  onDelete
+  onDelete,
+  disabled = false
 }) {
   const [observation, setObservation] = useState("");
   const [editingId, setEditingId] = useState(null);
@@ -20,12 +22,20 @@ export default function BossObservations({
 
   async function handleAdd(event) {
     event.preventDefault();
+    if (disabled) return;
+    const accepted = await confirmAction({
+      title: "Agregar observacion",
+      message: "La observacion quedara visible en el seguimiento de esta actividad.",
+      confirmLabel: "Agregar",
+      tone: "success"
+    });
+    if (!accepted) return;
     await onAdd(observation);
     setObservation("");
   }
 
   function canEdit(item) {
-    return currentUser?.role === "ADMIN" || item.created_by === currentUser?.id;
+    return !disabled && (currentUser?.role === "ADMIN" || item.created_by === currentUser?.id);
   }
 
   return (
@@ -48,6 +58,13 @@ export default function BossObservations({
                     icon={Save}
                     size="sm"
                     onClick={async () => {
+                      const accepted = await confirmAction({
+                        title: "Guardar observacion",
+                        message: "Se reemplazara el texto actual de esta observacion.",
+                        confirmLabel: "Guardar",
+                        tone: "success"
+                      });
+                      if (!accepted) return;
                       await onUpdate(item.id, editingText);
                       setEditingId(null);
                     }}
@@ -74,7 +91,21 @@ export default function BossObservations({
                       >
                         Editar
                       </Button>
-                      <Button variant="danger" size="sm" icon={Trash2} onClick={() => onDelete(item.id)}>
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        icon={Trash2}
+                        onClick={async () => {
+                          const accepted = await confirmAction({
+                            title: "Eliminar observacion",
+                            message: "La observacion dejara de mostrarse en la actividad.",
+                            confirmLabel: "Eliminar",
+                            tone: "danger"
+                          });
+                          if (!accepted) return;
+                          onDelete(item.id);
+                        }}
+                      >
                         Eliminar
                       </Button>
                     </div>
@@ -85,7 +116,9 @@ export default function BossObservations({
           ))
         )}
       </div>
-      {canAddBossObservation(currentUser) ? (
+      {disabled ? (
+        <p className={styles.empty}>La actividad ya fue concluida y no permite nuevas observaciones.</p>
+      ) : canAddBossObservation(currentUser) ? (
         <form className={styles.form} onSubmit={handleAdd}>
           <Textarea
             label="Nueva observacion de jefe"

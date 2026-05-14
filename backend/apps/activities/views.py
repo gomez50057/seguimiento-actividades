@@ -2,6 +2,7 @@ from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import status, viewsets
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -32,6 +33,14 @@ from apps.audit.serializers import ActivityChangeLogSerializer
 from apps.audit.services import capture_activity_state, log_activity_changes
 from apps.users.models import UserRole
 from apps.users.permissions import get_user_role, is_admin, is_encargado
+
+
+COMPLETED_ACTIVITY_MESSAGE = "La actividad ya fue concluida y no puede modificarse."
+
+
+def ensure_activity_can_change(activity):
+    if activity.status == Activity.Status.COMPLETED:
+        raise ValidationError({"detail": COMPLETED_ACTIVITY_MESSAGE})
 
 
 def visible_activities_for(user):
@@ -69,6 +78,7 @@ class ActivityViewSet(viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         instance = self.get_object()
+        ensure_activity_can_change(instance)
         before_state = capture_activity_state(instance)
         updated = serializer.save()
         after_state = capture_activity_state(updated)
@@ -96,6 +106,7 @@ class ActivityCommentsView(ActivityNestedBaseView):
 
     def post(self, request, activity_id):
         activity = self.get_activity(activity_id)
+        ensure_activity_can_change(activity)
         if not can_comment_activity(request.user, activity):
             self.permission_denied(request, message="No tienes permiso para comentar esta actividad.")
         serializer = ActivityCommentSerializer(data=request.data)
@@ -112,6 +123,7 @@ class BossObservationsView(ActivityNestedBaseView):
 
     def post(self, request, activity_id):
         activity = self.get_activity(activity_id)
+        ensure_activity_can_change(activity)
         if not can_create_boss_observation(request.user, activity):
             self.permission_denied(request, message="No tienes permiso para crear observaciones de jefe.")
         serializer = BossObservationSerializer(data=request.data)
@@ -132,6 +144,7 @@ class BossObservationDetailView(APIView):
 
     def patch(self, request, pk):
         observation = self.get_object(pk)
+        ensure_activity_can_change(observation.activity)
         serializer = BossObservationSerializer(observation, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
@@ -139,6 +152,7 @@ class BossObservationDetailView(APIView):
 
     def delete(self, request, pk):
         observation = self.get_object(pk)
+        ensure_activity_can_change(observation.activity)
         observation.is_deleted = True
         observation.save(update_fields=["is_deleted", "updated_at"])
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -152,6 +166,7 @@ class ActivityExtensionsView(ActivityNestedBaseView):
 
     def post(self, request, activity_id):
         activity = self.get_activity(activity_id)
+        ensure_activity_can_change(activity)
         if not can_extend_activity(request.user, activity):
             self.permission_denied(request, message="No tienes permiso para aplazar esta actividad.")
         serializer = ActivityExtensionSerializer(data=request.data)
@@ -178,6 +193,9 @@ class DashboardSummaryView(APIView):
     def get(self, request):
         today = timezone.localdate()
         queryset = visible_activities_for(request.user)
+        assigned_to = request.query_params.get("assigned_to")
+        if assigned_to:
+            queryset = queryset.filter(assigned_to_id=assigned_to)
         counts = queryset.aggregate(
             total=Count("id"),
             pending=Count("id", filter=Q(status=Activity.Status.PENDING)),

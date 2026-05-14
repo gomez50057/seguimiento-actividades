@@ -9,3 +9,8 @@ export async function createProject(payload) {
   const { data } = await api.post("/projects/", payload);
   return data;
 }
+
+export async function updateProject(id, payload) {
+  const { data } = await api.patch(`/projects/${id}/`, payload);
+  return data;
+}

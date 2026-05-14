@@ -13,7 +13,7 @@ import { ACTIVITY_STATUS, PRIORITIES } from "../../lib/constants";
 import { createExtension, getActivities } from "../../services/activityService";
 import { fetchMe } from "../../services/authService";
 import { getProjects } from "../../services/projectService";
-import { getUsers } from "../../services/userService";
+import { getAssignableUsers } from "../../services/userService";
 import styles from "./ActivitiesPage.module.css";
 
 export default function ActivitiesPage() {
@@ -33,7 +33,7 @@ export default function ActivitiesPage() {
 
   async function loadCatalogs() {
     const [userData, projectData] = await Promise.all([
-      getUsers().catch(() => []),
+      getAssignableUsers().catch(() => []),
       getProjects().catch(() => [])
     ]);
     setUsers(userData);

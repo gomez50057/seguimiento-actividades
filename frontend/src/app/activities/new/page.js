@@ -6,7 +6,7 @@ import MainLayout from "../../../components/layout/MainLayout";
 import ActivityForm from "../../../components/activities/ActivityForm";
 import { createActivity } from "../../../services/activityService";
 import { getProjects } from "../../../services/projectService";
-import { getUsers } from "../../../services/userService";
+import { getAssignableUsers } from "../../../services/userService";
 
 export default function NewActivityPage() {
   const router = useRouter();
@@ -15,7 +15,7 @@ export default function NewActivityPage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    Promise.all([getUsers(), getProjects()]).then(([userData, projectData]) => {
+    Promise.all([getAssignableUsers(), getProjects()]).then(([userData, projectData]) => {
       setUsers(userData);
       setProjects(projectData);
     });

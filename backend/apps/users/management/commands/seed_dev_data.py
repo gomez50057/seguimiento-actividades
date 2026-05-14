@@ -12,14 +12,14 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         User = get_user_model()
         users = [
-            ("admin", "admin123", UserRole.ADMIN, "Administracion", "Administrador"),
-            ("encargado", "encargado123", UserRole.ENCARGADO, "Planeacion", "Encargado"),
-            ("empleado", "empleado123", UserRole.EMPLEADO, "Planeacion", "Analista"),
-            ("supervisor", "supervisor123", UserRole.SUPERVISOR, "Direccion", "Supervisor"),
+            ("admin", "admin123", UserRole.ADMIN, "EMP-0001", "Administracion", "Administrador"),
+            ("encargado", "encargado123", UserRole.ENCARGADO, "EMP-0002", "Planeacion", "Encargado"),
+            ("empleado", "empleado123", UserRole.EMPLEADO, "EMP-0003", "Planeacion", "Analista"),
+            ("supervisor", "supervisor123", UserRole.SUPERVISOR, "EMP-0004", "Direccion", "Supervisor"),
         ]
 
         created_users = {}
-        for username, password, role, area, position in users:
+        for username, password, role, employee_number, area, position in users:
             user, created = User.objects.get_or_create(
                 username=username,
                 defaults={
@@ -34,6 +34,7 @@ class Command(BaseCommand):
                 user.save()
             profile = user.profile
             profile.role = role
+            profile.employee_number = employee_number
             profile.area = area
             profile.position = position
             profile.is_active_profile = True

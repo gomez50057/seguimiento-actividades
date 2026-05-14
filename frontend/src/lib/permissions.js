@@ -7,7 +7,7 @@ export function canManageUsers(user) {
 }
 
 export function canManageProjects(user) {
-  return user?.role === "ADMIN";
+  return ["ADMIN", "ENCARGADO"].includes(user?.role);
 }
 
 export function canAddBossObservation(user) {

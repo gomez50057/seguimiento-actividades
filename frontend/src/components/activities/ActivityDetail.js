@@ -21,6 +21,7 @@ export default function ActivityDetail({
   onDeleteBossObservation
 }) {
   if (!activity) return null;
+  const isCompleted = activity.status === "completed";
 
   return (
     <div className={styles.stack}>
@@ -33,17 +34,17 @@ export default function ActivityDetail({
           <p>{activity.description || "Sin descripcion registrada."}</p>
         </div>
         <div className={styles.actions}>
-          {canManageActivities(currentUser) ? (
+          {canManageActivities(currentUser) && !isCompleted ? (
             <Button variant="secondary" icon={Pencil} onClick={onEdit}>
               Editar
             </Button>
           ) : null}
-          {canExtendActivity(currentUser) ? (
+          {canExtendActivity(currentUser) && !isCompleted ? (
             <Button variant="gold" icon={Clock} onClick={onExtend}>
               Aplazar fecha
             </Button>
           ) : null}
-          {canManageActivities(currentUser) && activity.status !== "completed" ? (
+          {canManageActivities(currentUser) && !isCompleted ? (
             <Button icon={CheckCircle2} onClick={onComplete}>
               Marcar concluida
             </Button>
@@ -102,13 +103,14 @@ export default function ActivityDetail({
         )}
       </section>
 
-      <ActivityComments comments={activity.comments || []} onAdd={onAddComment} />
+      <ActivityComments comments={activity.comments || []} onAdd={onAddComment} disabled={isCompleted} />
       <BossObservations
         observations={activity.boss_observations || []}
         currentUser={currentUser}
         onAdd={onAddBossObservation}
         onUpdate={onUpdateBossObservation}
         onDelete={onDeleteBossObservation}
+        disabled={isCompleted}
       />
       <ChangeHistory history={activity.history || []} />
     </div>

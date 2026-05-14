@@ -18,21 +18,23 @@ def can_view_activity(user, activity):
 
 
 def can_edit_activity(user, activity):
-    return is_admin(user) or is_encargado(user)
+    return activity.status != Activity.Status.COMPLETED and (is_admin(user) or is_encargado(user))
 
 
 def can_extend_activity(user, activity):
-    return is_admin(user) or is_encargado(user)
+    return activity.status != Activity.Status.COMPLETED and (is_admin(user) or is_encargado(user))
 
 
 def can_comment_activity(user, activity):
+    if activity.status == Activity.Status.COMPLETED:
+        return False
     if is_admin(user) or is_encargado(user) or is_supervisor(user):
         return True
     return activity.assigned_to_id == user.id
 
 
 def can_create_boss_observation(user, activity):
-    return is_admin(user) or is_supervisor(user)
+    return activity.status != Activity.Status.COMPLETED and (is_admin(user) or is_supervisor(user))
 
 
 class ActivityAccessPermission(BasePermission):
@@ -47,7 +49,7 @@ class ActivityAccessPermission(BasePermission):
         if request.method in SAFE_METHODS:
             return can_view_activity(request.user, obj)
         if request.method == "DELETE":
-            return is_admin(request.user)
+            return obj.status != Activity.Status.COMPLETED and is_admin(request.user)
         return can_edit_activity(request.user, obj)
 
 
@@ -55,6 +57,8 @@ class BossObservationPermission(BasePermission):
     def has_object_permission(self, request, view, obj):
         if request.method in SAFE_METHODS:
             return can_view_activity(request.user, obj.activity)
+        if obj.activity.status == Activity.Status.COMPLETED:
+            return False
         if is_admin(request.user):
             return True
         return obj.created_by_id == request.user.id and is_supervisor(request.user)

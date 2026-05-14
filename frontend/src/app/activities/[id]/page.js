@@ -17,8 +17,9 @@ import {
   updateBossObservation
 } from "../../../services/activityService";
 import { fetchMe } from "../../../services/authService";
+import { confirmAction } from "../../../lib/confirmations";
 import { getProjects } from "../../../services/projectService";
-import { getUsers } from "../../../services/userService";
+import { getAssignableUsers } from "../../../services/userService";
 
 export default function ActivityDetailPage() {
   const params = useParams();
@@ -40,7 +41,7 @@ export default function ActivityDetailPage() {
     Promise.all([
       loadActivity(),
       fetchMe().then(setCurrentUser),
-      getUsers().then(setUsers).catch(() => []),
+      getAssignableUsers().then(setUsers).catch(() => []),
       getProjects().then(setProjects).catch(() => [])
     ]);
   }, [id]);
@@ -51,11 +52,13 @@ export default function ActivityDetailPage() {
   }
 
   async function handleExtension(payload) {
+    if (activity?.status === "completed") return;
     await reloadAfter(() => createExtension(id, payload));
     setExtensionOpen(false);
   }
 
   async function handleEdit(payload) {
+    if (activity?.status === "completed") return;
     setSaving(true);
     await updateActivity(id, { ...payload, change_reason: "Actualizacion desde detalle" });
     setSaving(false);
@@ -70,7 +73,16 @@ export default function ActivityDetailPage() {
         currentUser={currentUser}
         onEdit={() => setEditOpen(true)}
         onExtend={() => setExtensionOpen(true)}
-        onComplete={() => reloadAfter(() => updateActivity(id, { status: "completed", change_reason: "Actividad concluida" }))}
+        onComplete={async () => {
+          const accepted = await confirmAction({
+            title: "Concluir actividad",
+            message: "Al marcarla como concluida ya no podra editarse, aplazarse ni recibir comentarios.",
+            confirmLabel: "Concluir",
+            tone: "warning"
+          });
+          if (!accepted) return;
+          await reloadAfter(() => updateActivity(id, { status: "completed", change_reason: "Actividad concluida" }));
+        }}
         onAddComment={(comment) => reloadAfter(() => addComment(id, comment))}
         onAddBossObservation={(observation) => reloadAfter(() => addBossObservation(id, observation))}
         onUpdateBossObservation={(observationId, observation) =>

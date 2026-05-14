@@ -9,3 +9,7 @@
   color: var(--VinoNegro);
   font-size: 20px;
 }
+
+.userFilter {
+  width: min(100%, 340px);
+}

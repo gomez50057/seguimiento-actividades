@@ -7,10 +7,13 @@ import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
 import Select from "../../components/ui/Select";
 import { ROLES } from "../../lib/constants";
+import { confirmAction } from "../../lib/confirmations";
 import { canManageUsers } from "../../lib/permissions";
 import { fetchMe } from "../../services/authService";
-import { createUser, getUsers } from "../../services/userService";
+import { createUser, getAssignableUsers } from "../../services/userService";
 import styles from "./UsersPage.module.css";
+
+const userManagementRoles = Object.entries(ROLES).filter(([key]) => key !== "ADMIN");
 
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
@@ -22,12 +25,13 @@ export default function UsersPage() {
     last_name: "",
     password: "",
     role: "EMPLEADO",
+    employee_number: "",
     area: "",
     position: ""
   });
 
   async function loadUsers() {
-    setUsers(await getUsers());
+    setUsers(await getAssignableUsers());
   }
 
   useEffect(() => {
@@ -37,6 +41,13 @@ export default function UsersPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    const accepted = await confirmAction({
+      title: "Crear usuario",
+      message: "Se creara una cuenta nueva con los datos y rol seleccionados.",
+      confirmLabel: "Crear",
+      tone: "success"
+    });
+    if (!accepted) return;
     await createUser(form);
     setForm({
       username: "",
@@ -45,6 +56,7 @@ export default function UsersPage() {
       last_name: "",
       password: "",
       role: "EMPLEADO",
+      employee_number: "",
       area: "",
       position: ""
     });
@@ -74,10 +86,11 @@ export default function UsersPage() {
               <Input label="Apellido" value={form.last_name} onChange={(e) => update("last_name", e.target.value)} />
               <Input label="Contraseña" type="password" value={form.password} onChange={(e) => update("password", e.target.value)} required />
               <Select label="Rol" value={form.role} onChange={(e) => update("role", e.target.value)}>
-                {Object.entries(ROLES).map(([key, label]) => (
+                {userManagementRoles.map(([key, label]) => (
                   <option key={key} value={key}>{label}</option>
                 ))}
               </Select>
+              <Input label="Numero de empleado" value={form.employee_number} onChange={(e) => update("employee_number", e.target.value)} />
               <Input label="Area" value={form.area} onChange={(e) => update("area", e.target.value)} />
               <Input label="Puesto" value={form.position} onChange={(e) => update("position", e.target.value)} />
             </div>
@@ -90,6 +103,7 @@ export default function UsersPage() {
               <tr>
                 <th>Usuario</th>
                 <th>Nombre</th>
+                <th>No. empleado</th>
                 <th>Rol</th>
                 <th>Area</th>
                 <th>Puesto</th>
@@ -101,6 +115,7 @@ export default function UsersPage() {
                 <tr key={user.id}>
                   <td>{user.username}</td>
                   <td>{user.full_name}</td>
+                  <td>{user.employee_number || "Sin numero"}</td>
                   <td>{ROLES[user.role] || user.role}</td>
                   <td>{user.area || "Sin area"}</td>
                   <td>{user.position || "Sin puesto"}</td>

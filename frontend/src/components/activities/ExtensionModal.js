@@ -2,6 +2,7 @@
 
 import { CalendarClock, Save } from "lucide-react";
 import { useState } from "react";
+import { confirmAction } from "../../lib/confirmations";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
 import Modal from "../ui/Modal";
@@ -15,6 +16,13 @@ export default function ExtensionModal({ open, activity, onClose, onSave }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    const accepted = await confirmAction({
+      title: "Guardar aplazamiento",
+      message: "Se actualizara la fecha propuesta de entrega y quedara registrado el motivo.",
+      confirmLabel: "Guardar",
+      tone: "warning"
+    });
+    if (!accepted) return;
     setSaving(true);
     await onSave({ new_due_date: newDueDate, reason });
     setSaving(false);

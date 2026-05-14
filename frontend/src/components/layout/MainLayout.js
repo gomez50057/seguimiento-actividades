@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { fetchMe } from "../../services/authService";
 import { getCurrentUser, isAuthenticated } from "../../lib/auth";
+import ConfirmProvider from "../ui/ConfirmProvider";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 import styles from "./MainLayout.module.css";
@@ -30,12 +31,14 @@ export default function MainLayout({ children }) {
   }
 
   return (
-    <div className={styles.shell}>
-      <Sidebar user={user} />
-      <div className={styles.contentArea}>
-        <Navbar user={user} />
-        <main className={styles.main}>{children}</main>
+    <ConfirmProvider>
+      <div className={styles.shell}>
+        <Sidebar user={user} />
+        <div className={styles.contentArea}>
+          <Navbar user={user} />
+          <main className={styles.main}>{children}</main>
+        </div>
       </div>
-    </div>
+    </ConfirmProvider>
   );
 }

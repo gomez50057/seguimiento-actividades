@@ -50,13 +50,15 @@ export default function ActivityTable({ activities = [], currentUser, onExtend }
                     <Link href={`/activities/${activity.id}`} title="Ver detalle">
                       <Eye size={18} />
                     </Link>
-                    <Link href={`/activities/${activity.id}#comments`} title="Agregar observacion">
-                      <MessageSquare size={18} />
-                    </Link>
+                    {activity.status !== "completed" ? (
+                      <Link href={`/activities/${activity.id}#comments`} title="Agregar observacion">
+                        <MessageSquare size={18} />
+                      </Link>
+                    ) : null}
                     <Link href={`/activities/${activity.id}#history`} title="Ver historial">
                       <History size={18} />
                     </Link>
-                    {canExtendActivity(currentUser) ? (
+                    {canExtendActivity(currentUser) && activity.status !== "completed" ? (
                       <Button variant="ghost" size="sm" icon={Clock} onClick={() => onExtend(activity)}>
                         Aplazar
                       </Button>

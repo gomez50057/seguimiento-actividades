@@ -1,6 +1,7 @@
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 from utils.env import env_bool, env_csv, env_int, env_value
@@ -9,9 +10,22 @@ from utils.env import env_bool, env_csv, env_int, env_value
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env.development")
 
-SECRET_KEY = env_value("SECRET_KEY", "dev-secret-key")
 DEBUG = env_bool("DEBUG", True)
+SECRET_KEY = env_value("SECRET_KEY")
+INSECURE_SECRET_KEYS = {"", "dev-secret-key", "change-this-secret-key"}
+
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "unsafe-development-secret-key"
+    else:
+        raise ImproperlyConfigured("SECRET_KEY es obligatorio cuando DEBUG=False.")
+
+if not DEBUG and SECRET_KEY in INSECURE_SECRET_KEYS:
+    raise ImproperlyConfigured("SECRET_KEY de produccion no puede estar vacio ni usar un valor de ejemplo.")
+
 ALLOWED_HOSTS = env_csv("ALLOWED_HOSTS", ["localhost", "127.0.0.1", "backend"])
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured("ALLOWED_HOSTS es obligatorio cuando DEBUG=False.")
 
 
 INSTALLED_APPS = [
@@ -103,6 +117,22 @@ CSRF_TRUSTED_ORIGINS = env_csv(
     "CSRF_TRUSTED_ORIGINS", ["http://localhost:8080", "http://127.0.0.1:8080"]
 )
 
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", not DEBUG)
+SECURE_HSTS_SECONDS = env_int("SECURE_HSTS_SECONDS", 0 if DEBUG else 31536000)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", not DEBUG)
+SECURE_HSTS_PRELOAD = env_bool("SECURE_HSTS_PRELOAD", not DEBUG)
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+SECURE_REFERRER_POLICY = "same-origin"
+SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", not DEBUG)
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", not DEBUG)
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = "Lax"
+X_FRAME_OPTIONS = "DENY"
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
@@ -113,6 +143,14 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ),
+    "DEFAULT_THROTTLE_CLASSES": (
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ),
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": env_value("DRF_ANON_THROTTLE_RATE", "30/min"),
+        "user": env_value("DRF_USER_THROTTLE_RATE", "120/min"),
+    },
 }
 
 SIMPLE_JWT = {

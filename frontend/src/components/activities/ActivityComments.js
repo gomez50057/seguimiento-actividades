@@ -2,16 +2,25 @@
 
 import { MessageSquarePlus } from "lucide-react";
 import { useState } from "react";
+import { confirmAction } from "../../lib/confirmations";
 import Button from "../ui/Button";
 import Textarea from "../ui/Textarea";
 import styles from "./ActivityComments.module.css";
 
-export default function ActivityComments({ comments = [], onAdd }) {
+export default function ActivityComments({ comments = [], onAdd, disabled = false }) {
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (disabled) return;
+    const accepted = await confirmAction({
+      title: "Agregar comentario",
+      message: "El comentario quedara registrado en el historial de seguimiento de la actividad.",
+      confirmLabel: "Agregar",
+      tone: "success"
+    });
+    if (!accepted) return;
     setSaving(true);
     await onAdd(comment);
     setComment("");
@@ -37,17 +46,21 @@ export default function ActivityComments({ comments = [], onAdd }) {
           ))
         )}
       </div>
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <Textarea
-          label="Nuevo comentario"
-          value={comment}
-          onChange={(event) => setComment(event.target.value)}
-          required
-        />
-        <Button type="submit" icon={MessageSquarePlus} disabled={saving}>
-          Agregar comentario
-        </Button>
-      </form>
+      {disabled ? (
+        <p className={styles.empty}>La actividad ya fue concluida y no permite nuevos comentarios.</p>
+      ) : (
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <Textarea
+            label="Nuevo comentario"
+            value={comment}
+            onChange={(event) => setComment(event.target.value)}
+            required
+          />
+          <Button type="submit" icon={MessageSquarePlus} disabled={saving}>
+            Agregar comentario
+          </Button>
+        </form>
+      )}
     </section>
   );
 }

@@ -18,7 +18,6 @@ class HealthView(APIView):
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("api/admin/", admin.site.urls),
     path("api/health/", HealthView.as_view(), name="health"),
     path("api/auth/login/", EmailOrUsernameTokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/auth/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
